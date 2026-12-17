@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+import { api, errorMessage } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { Avatar } from '@/components/Avatar'
+import { Icon } from '@/components/Icon'
+
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+const STATEMENT = 'Setiap data di bawah ini datang langsung dari API Tugas 3. Masuk untuk menambah dan mengubahnya. Menghapus tetap hak admin.'
+
+export default function Home() {
+  const { user } = useAuth()
+  const [q, setQ] = useState('')
+  const [state, setState] = useState({ status: 'loading', data: [] })
+  const [reload, setReload] = useState(0)
+  const root = useRef(null)
+  const animatedOnce = useRef(false)
+  const [status, setStatus] = useState('')
+
+  // Status pemuatan diumumkan lewat elemen role="status" yang sudah ada sebelum skeleton tampil.
+  useEffect(() => {
+    if (state.status !== 'loading') return setStatus('')
+    const t = setTimeout(() => setStatus('Memuat data mahasiswa…'), 100)
+    return () => clearTimeout(t)
+  }, [state.status])
+
+  useEffect(() => {
+    let cancelled = false
+    const t = setTimeout(async () => {
+      try {
+        const { data } = await api.get('/mahasiswa', { params: { q: q.trim() || undefined } })
+        if (!cancelled) setState({ status: 'ready', data: data.data })
+      } catch (err) {
+        if (!cancelled) setState({ status: 'error', data: [], message: errorMessage(err) })
+      }
+    }, q ? 250 : 0)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [q, reload])
+
+  // Momen utama: judul muncul dari blur, lalu kalimat pernyataan menyala kata demi kata mengikuti gulir.
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.hero-line', { opacity: 0, filter: 'blur(12px)', duration: 1.1, ease: 'expo.out', stagger: 0.14 })
+      gsap.from('.hero-sub, .hero-actions', { y: 16, opacity: 0, duration: 0.9, ease: 'expo.out', delay: 0.35, stagger: 0.08 })
+      gsap.to('.hero-copy', {
+        scale: 0.92, opacity: 0.25, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+      })
+      gsap.fromTo('.statement .word', { opacity: 0.16 }, {
+        opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: '.statement', start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
+      })
+    })
+  }, { scope: root })
+
+  // Baris daftar masuk berurutan, hanya saat data pertama kali tampil.
+  useGSAP(() => {
+    if (state.status !== 'ready' || animatedOnce.current || !state.data.length) return
+    animatedOnce.current = true
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.row', { y: 18, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: { each: 0.05, amount: 0.4 },
+        scrollTrigger: { trigger: '.list', start: 'top 92%', once: true } })
+    })
+  }, { scope: root, dependencies: [state.status] })
+
+  return (
+    <div ref={root}>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1 className="display">
+            <span className="hero-line display-sans">Semua mahasiswa, satu daftar.</span>{' '}
+            <span className="hero-line display-serif">Data diambil langsung dari API Tugas 3, lalu dikelola di balik login berbasis token.</span>
+          </h1>
+          <p className="hero-sub">Cari berdasarkan nama, NIM, atau kota.</p>
+          <div className="hero-actions">
+            <a href="#daftar" className="btn btn-primary">Lihat daftar</a>
+            <Link to="/mahasiswa/baru" viewTransition className="btn btn-link">Tambah mahasiswa <Icon name="chevron" size={16} /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="statement" aria-label="Tentang data">
+        <p>{STATEMENT.split(' ').map((w, i) => <span className="word" key={i}>{w} </span>)}</p>
+      </section>
+
+      <section id="daftar" className="section">
+        <div className="list-head">
+          <div>
+            <h2 className="title">Mahasiswa</h2>
+            <p className="caption">
+              {state.status === 'ready' ? `${state.data.length} data` : 'Memuat data…'}
+              {!user && ' · Masuk untuk menambah data'}
+            </p>
+          </div>
+          <label className="search">
+            <Icon name="search" size={17} />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label="Cari mahasiswa" />
+          </label>
+        </div>
+
+        <p role="status" className="visually-hidden">{status}</p>
+        {state.status === 'loading' && (
+          <ul className="list skeleton" aria-busy="true" inert aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <li key={i}>
+                <span className="row">
+                  <span className="avatar" style={{ '--size': '40px' }} />
+                  <span className="row-main">
+                    <span className="row-title">Nama mahasiswa</span>
+                    <span className="row-sub">2200000 · Informatika</span>
+                  </span>
+                  <span className="row-meta">Bandar Lampung</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {state.status === 'error' && (
+          <div className="empty">
+            <Icon name="alert" size={28} />
+            <p className="empty-title">Data belum bisa dimuat</p>
+            <p className="caption">{state.message}</p>
+            <button className="btn btn-secondary" onClick={() => { setState({ status: 'loading', data: [] }); setReload((n) => n + 1) }}>Coba lagi</button>
+          </div>
+        )}
+
+        {state.status === 'ready' && (state.data.length ? (
+          <ul className="list">
+            {state.data.map((m) => (
+              <li key={m.id}>
+                <Link to={`/mahasiswa/${m.id}`} viewTransition className="row">
+                  <Avatar nama={m.nama} nim={m.nim} id={m.id} />
+                  <span className="row-main">
+                    <span className="row-title">{m.nama}</span>
+                    <span className="row-sub">{m.nim} · {m.jurusan}</span>
+                  </span>
+                  <span className="row-meta"><Icon name="pin" size={15} />{m.alamat.kota}</span>
+                  <Icon name="chevron" size={17} className="row-chevron" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="empty">
+            <p className="empty-title">{q ? `Tidak ada hasil untuk “${q}”` : 'Belum ada data mahasiswa'}</p>
+            <p className="caption">{q ? 'Coba kata kunci lain, misalnya nama kota.' : 'Data pertama bisa kamu tambahkan sekarang.'}</p>
+            {!q && <Link to="/mahasiswa/baru" viewTransition className="btn btn-primary">Tambah mahasiswa</Link>}
+          </div>
+        ))}
+      </section>
+    </div>
+  )
+}
