@@ -5,6 +5,7 @@ import Home from '@/pages/Home'
 import Detail from '@/pages/Detail'
 import PolisForm from '@/pages/PolisForm'
 import PelangganForm from '@/pages/PelangganForm'
+import Pelanggan from '@/pages/Pelanggan'
 import Login from '@/pages/Login'
 import Register from '@/pages/Register'
 import NotFound from '@/pages/NotFound'
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
         children: [
           { path: '/polis/baru', element: <PolisForm /> },
           { path: '/polis/:id/edit', element: <PolisForm key="edit" /> },
+          { path: '/pelanggan', element: <Pelanggan /> },
           { path: '/pelanggan/baru', element: <PelangganForm /> },
           { path: '/pelanggan/:id/edit', element: <PelangganForm key="edit" /> },
         ],

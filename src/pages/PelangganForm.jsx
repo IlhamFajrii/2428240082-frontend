@@ -69,7 +69,7 @@ export default function PelangganForm() {
 
   return (
     <div className="page narrow">
-      <Link to={back} viewTransition className="back"><Icon name="back" size={18} />Polis</Link>
+      <Link to={back} viewTransition className="back"><Icon name="back" size={18} />{back === '/pelanggan' ? 'Pelanggan' : 'Polis'}</Link>
       <h1 className="title-lg">{editing ? 'Ubah pelanggan' : 'Pelanggan baru'}</h1>
       <p className="caption lead">{editing ? 'Perubahan berlaku untuk semua polis milik pelanggan ini.' : 'Data pelanggan disimpan terpisah dan bisa dipakai untuk beberapa polis.'}</p>
 

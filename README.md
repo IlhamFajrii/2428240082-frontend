@@ -59,7 +59,7 @@ Variabel di `.env` (contoh di `.env.example`):
 src/
 ├── components/   Layout, Field, Avatar, Icon, ProtectedRoute
 ├── lib/          api (axios), auth (JWT), validate, format (rupiah, tanggal), theme, toast
-└── pages/        Home, Detail, PolisForm, Login, Register, NotFound
+└── pages/        Home, Detail, PolisForm, Pelanggan, PelangganForm, Login, Register, NotFound
 ```
 
 ## Pemetaan tugas
@@ -72,6 +72,7 @@ src/
 | Kuis 3: form polis dengan pilihan pelanggan, dan form pelanggan | `src/pages/PolisForm.jsx` (buka "Lihat state form"), `src/pages/PelangganForm.jsx` |
 | Tugas 4: login, simpan dan kirim JWT | `src/lib/auth.jsx` (localStorage), `src/lib/api.js` (interceptor axios `Authorization: Bearer`) |
 | Tugas 4: halaman wajib login | `src/components/ProtectedRoute.jsx` (`/polis/baru`, `/polis/:id/edit`) |
+| Tugas 4: daftar pelanggan, ubah, hapus khusus admin | `src/pages/Pelanggan.jsx` (`/pelanggan`, wajib login; tombol Hapus hanya untuk admin dan pelanggan tanpa polis) |
 | Tugas 4: CRUD, hapus khusus admin | Tombol Hapus di halaman Detail hanya muncul untuk role `admin`, dan server menolak permintaan lain dengan 403 |
 
 ## Tampilan

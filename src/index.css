@@ -322,6 +322,8 @@ a.row:hover .row-chevron { transform: translateX(3px); }
 .group-row dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .danger-row { width: 100%; border: 0; background: none; color: var(--danger); justify-content: center; align-items: center; gap: 8px; transition: background 0.2s; }
 .danger-row:hover { background: var(--fill); }
+.row-actions { display: flex; gap: 2px; flex: none; }
+.icon-btn.danger-icon, .icon-btn.danger-icon:hover { color: var(--danger); }
 .locked { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 28px; color: var(--text-2); font-size: 14px; }
 
 /* Dialog konfirmasi bergaya alert sistem */
