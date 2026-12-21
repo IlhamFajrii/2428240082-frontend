@@ -33,8 +33,9 @@ export default function Home() {
     let cancelled = false
     const t = setTimeout(async () => {
       try {
-        const { data } = await api.get('/polis', { params: { q: q.trim() || undefined } })
-        if (!cancelled) setState({ status: 'ready', data: data.data })
+        // shortcut: ambil halaman pertama dengan limit maksimal API (50), tambah tombol halaman bila data lebih banyak.
+        const { data } = await api.get('/polis', { params: { q: q.trim() || undefined, limit: 50 } })
+        if (!cancelled) setState({ status: 'ready', data: data.data, total: data.total ?? data.data.length })
       } catch (err) {
         if (!cancelled) setState({ status: 'error', data: [], message: errorMessage(err) })
       }
@@ -94,7 +95,7 @@ export default function Home() {
           <div>
             <h2 className="title">Polis</h2>
             <p className="caption">
-              {state.status === 'ready' ? `${state.data.length} data` : 'Memuat data…'}
+              {state.status === 'ready' ? (state.total > state.data.length ? `${state.data.length} dari ${state.total} data` : `${state.total} data`) : 'Memuat data…'}
               {!user && ' · Masuk untuk menambah data'}
             </p>
           </div>
