@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
       port: Number(env.VITE_PORT) || 5173,
       headers,
       open: true,
-      // Request /api diteruskan ke backend Tugas 3, jadi tidak ada masalah CORS saat dev.
+      // Request /api diteruskan ke backend polis (Tugas 3), jadi tidak ada masalah CORS saat dev.
       proxy: { '/api': { target: env.VITE_API_TARGET || 'http://localhost:3000', changeOrigin: true } },
     },
     preview: { headers },

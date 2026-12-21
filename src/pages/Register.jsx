@@ -46,7 +46,7 @@ export default function Register() {
     <div className="page auth">
       <div className="auth-card">
         <h1 className="title-lg">Buat akun</h1>
-        <p className="caption lead">Satu akun untuk menambah dan mengubah data mahasiswa.</p>
+        <p className="caption lead">Satu akun untuk menambah dan mengubah data polis asuransi.</p>
         <form onSubmit={submit} noValidate className="form">
           {formError && <p className="form-error" role="alert">{formError}</p>}
           <Field label="Nama lengkap" autoComplete="name" {...bind('nama')} />

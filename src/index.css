@@ -346,7 +346,7 @@ a.row:hover .row-chevron { transform: translateX(3px); }
 fieldset { border: 0; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 fieldset legend.group-label { margin: 0 0 0 4px; }
 .field-box { position: relative; }
-.field-box input, .field-box select {
+.field-box input, .field-box select, .field-box textarea {
   width: 100%; height: 58px; padding: 24px 16px 8px; font: inherit; font-size: 17px; color: var(--text);
   background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; outline: 0;
   appearance: none; transition: border-color 0.2s, box-shadow 0.25s var(--ease);
@@ -355,15 +355,17 @@ fieldset legend.group-label { margin: 0 0 0 4px; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2373726c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; cursor: pointer;
 }
+.field-box textarea { height: auto; min-height: 96px; padding-top: 28px; resize: vertical; display: block; }
 .field-box label {
   position: absolute; left: 17px; top: 18px; color: var(--text-2); pointer-events: none;
   transform-origin: left top; transition: transform 0.25s var(--ease), color 0.2s;
 }
-.field-box input:focus, .field-box select:focus { border-color: var(--text-3); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); }
+.field-box input:focus, .field-box select:focus, .field-box textarea:focus { border-color: var(--text-3); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); }
 .field-box input:focus + label, .field-box input:not(:placeholder-shown) + label,
-.field-box select:focus + label, .field-box select:valid + label { transform: translateY(-10px) scale(0.72); }
-.has-error .field-box input, .has-error .field-box select { border-color: var(--danger); background-color: color-mix(in oklab, var(--danger) 5%, var(--surface)); }
-.has-error .field-box input:focus, .has-error .field-box select:focus { box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 18%, transparent); }
+.field-box select:focus + label, .field-box select:valid + label,
+.field-box textarea:focus + label, .field-box textarea:not(:placeholder-shown) + label { transform: translateY(-10px) scale(0.72); }
+.has-error .field-box input, .has-error .field-box select, .has-error .field-box textarea { border-color: var(--danger); background-color: color-mix(in oklab, var(--danger) 5%, var(--surface)); }
+.has-error .field-box input:focus, .has-error .field-box select:focus, .has-error .field-box textarea:focus { box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 18%, transparent); }
 .field-error, .field-hint { font-size: 13px; letter-spacing: 0; }
 .field-error { display: flex; align-items: center; gap: 5px; margin: 6px 0 0 4px; color: var(--danger); animation: msg-in 0.3s var(--ease); }
 .field-error svg { flex: none; }

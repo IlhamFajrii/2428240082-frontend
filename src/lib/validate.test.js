@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validateRegister, validateMahasiswa } from './validate.js'
+import { validateRegister, validatePolis, validatePelanggan } from './validate.js'
 
 test('register', () => {
   assert.deepEqual(validateRegister({ nama: 'Ilham', email: 'a@b.co', password: 'abc123', konfirmasi: 'abc123' }), {})
@@ -8,9 +8,24 @@ test('register', () => {
   assert.deepEqual(Object.keys(e), ['nama', 'email', 'password', 'konfirmasi'])
 })
 
-test('mahasiswa dengan alamat bersarang', () => {
-  const ok = { nim: '2428240082', nama: 'Ilham', jurusan: 'Informatika', email: 'a@b.co', alamat: { jalan: 'Jl. Kenanga 2', kota: 'Metro' } }
-  assert.deepEqual(validateMahasiswa(ok), {})
-  assert.equal(validateMahasiswa({ ...ok, alamat: { ...ok.alamat, kota: '' } })['alamat.kota'], 'Kota wajib diisi.')
-  assert.equal(validateMahasiswa({ ...ok, alamat: { ...ok.alamat, kota: 'M3tro' } })['alamat.kota'], 'Nama kota hanya berisi huruf.')
+test('polis merujuk pelanggan', () => {
+  const ok = { nomorPolis: 'POL-2026-0001', jenis: 'kesehatan', premiBulanan: '350000', tanggalMulai: '2026-01-01', customer: '665f1c2a9b1e8a0012345678' }
+  assert.deepEqual(validatePolis(ok), {})
+  assert.deepEqual(validatePolis({ ...ok, premiBulanan: 350000 }), {})
+  assert.equal(validatePolis({ ...ok, customer: '' }).customer, 'Pilih pelanggan.')
+  assert.ok(validatePolis({ ...ok, premiBulanan: '350.000' }).premiBulanan)
+  assert.ok(validatePolis({ ...ok, jenis: '' }).jenis)
+})
+
+test('pelanggan', () => {
+  const ok = { nama: 'Andi Wijaya', email: 'a@b.co', nomorTelepon: '0812-3456 7890', alamat: 'Jl. Merdeka 1' }
+  assert.deepEqual(validatePelanggan(ok), {})
+  assert.deepEqual(validatePelanggan({ ...ok, nomorTelepon: '+6281234567890' }), {})
+  assert.deepEqual(Object.keys(validatePelanggan({ nama: 'A', email: 'x', nomorTelepon: '123', alamat: '' })), ['nama', 'email', 'nomorTelepon', 'alamat'])
+})
+
+test('format tanggal tidak bergeser zona waktu', async () => {
+  const { tanggal, rupiah } = await import('./format.js')
+  assert.equal(tanggal('2026-01-01'), '1 Januari 2026')
+  assert.match(rupiah(350000), /^Rp\s?350\.000$/)
 })

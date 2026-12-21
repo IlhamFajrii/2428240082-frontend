@@ -54,7 +54,7 @@ export default function Login() {
     <div className="page auth">
       <div ref={card} className="auth-card">
         <h1 className="title-lg">Masuk</h1>
-        <p className="caption lead">{location.state?.from ? 'Halaman itu perlu login. Masuk dulu untuk melanjutkan.' : 'Gunakan akun yang terdaftar di API Tugas 3.'}</p>
+        <p className="caption lead">{location.state?.from ? 'Halaman itu perlu login. Masuk dulu untuk melanjutkan.' : 'Gunakan akun yang terdaftar di API polis.'}</p>
         <form onSubmit={submit} noValidate className="form">
           {formError && <p className="form-error" role="alert">{formError}</p>}
           <Field label="Email" type="email" name="email" autoComplete="email" value={form.email} onChange={onChange} error={errors.email} />

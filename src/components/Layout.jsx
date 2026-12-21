@@ -34,7 +34,7 @@ export function Layout() {
         <div className="nav-inner">
           <nav className="nav-links" aria-label="Utama">
             <NavLink to="/" end viewTransition>Beranda</NavLink>
-            <NavLink to="/mahasiswa/baru" viewTransition>Tambah</NavLink>
+            <NavLink to="/polis/baru" viewTransition>Tambah</NavLink>
             {!user && <NavLink to="/register" viewTransition>Buat akun</NavLink>}
           </nav>
           <Link to="/" viewTransition className="wordmark">{APP}</Link>

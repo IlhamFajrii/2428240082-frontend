@@ -7,10 +7,11 @@ import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
+import { rupiah, judulJenis } from '@/lib/format'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-const STATEMENT = 'Setiap data di bawah ini datang langsung dari API Tugas 3. Masuk untuk menambah dan mengubahnya. Menghapus tetap hak admin.'
+const STATEMENT = 'Siapa pun dapat melihat daftar polis. Untuk menambah atau mengubah polis, silakan masuk ke akun Anda. Penghapusan polis hanya dapat dilakukan oleh admin.'
 
 export default function Home() {
   const { user } = useAuth()
@@ -24,7 +25,7 @@ export default function Home() {
   // Status pemuatan diumumkan lewat elemen role="status" yang sudah ada sebelum skeleton tampil.
   useEffect(() => {
     if (state.status !== 'loading') return setStatus('')
-    const t = setTimeout(() => setStatus('Memuat data mahasiswa…'), 100)
+    const t = setTimeout(() => setStatus('Memuat data polis…'), 100)
     return () => clearTimeout(t)
   }, [state.status])
 
@@ -32,7 +33,7 @@ export default function Home() {
     let cancelled = false
     const t = setTimeout(async () => {
       try {
-        const { data } = await api.get('/mahasiswa', { params: { q: q.trim() || undefined } })
+        const { data } = await api.get('/polis', { params: { q: q.trim() || undefined } })
         if (!cancelled) setState({ status: 'ready', data: data.data })
       } catch (err) {
         if (!cancelled) setState({ status: 'error', data: [], message: errorMessage(err) })
@@ -73,13 +74,13 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <h1 className="display">
-            <span className="hero-line display-sans">Semua mahasiswa, satu daftar.</span>{' '}
-            <span className="hero-line display-serif">Data diambil langsung dari API Tugas 3, lalu dikelola di balik login berbasis token.</span>
+            <span className="hero-line display-sans">Semua polis asuransi dalam satu tempat.</span>{' '}
+            <span className="hero-line display-serif">Pelanggan, premi, dan tanggal mulai tercatat rapi, dan hanya dapat dikelola oleh pengguna yang sudah masuk.</span>
           </h1>
-          <p className="hero-sub">Cari berdasarkan nama, NIM, atau kota.</p>
+          <p className="hero-sub">Cari berdasarkan nomor polis, nama pelanggan, atau jenis asuransi.</p>
           <div className="hero-actions">
             <a href="#daftar" className="btn btn-primary">Lihat daftar</a>
-            <Link to="/mahasiswa/baru" viewTransition className="btn btn-link">Tambah mahasiswa <Icon name="chevron" size={16} /></Link>
+            <Link to="/polis/baru" viewTransition className="btn btn-link">Tambah polis <Icon name="chevron" size={16} /></Link>
           </div>
         </div>
       </section>
@@ -91,7 +92,7 @@ export default function Home() {
       <section id="daftar" className="section">
         <div className="list-head">
           <div>
-            <h2 className="title">Mahasiswa</h2>
+            <h2 className="title">Polis</h2>
             <p className="caption">
               {state.status === 'ready' ? `${state.data.length} data` : 'Memuat data…'}
               {!user && ' · Masuk untuk menambah data'}
@@ -99,7 +100,7 @@ export default function Home() {
           </div>
           <label className="search">
             <Icon name="search" size={17} />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label="Cari mahasiswa" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label="Cari polis" />
           </label>
         </div>
 
@@ -111,10 +112,10 @@ export default function Home() {
                 <span className="row">
                   <span className="avatar" style={{ '--size': '40px' }} />
                   <span className="row-main">
-                    <span className="row-title">Nama mahasiswa</span>
-                    <span className="row-sub">2200000 · Informatika</span>
+                    <span className="row-title">Nama pelanggan</span>
+                    <span className="row-sub">POL-2026-0000 · Kesehatan</span>
                   </span>
-                  <span className="row-meta">Bandar Lampung</span>
+                  <span className="row-meta">Rp 000.000</span>
                 </span>
               </li>
             ))}
@@ -134,13 +135,13 @@ export default function Home() {
           <ul className="list">
             {state.data.map((m) => (
               <li key={m.id}>
-                <Link to={`/mahasiswa/${m.id}`} viewTransition className="row">
-                  <Avatar nama={m.nama} nim={m.nim} id={m.id} />
+                <Link to={`/polis/${m.id}`} viewTransition className="row">
+                  <Avatar nama={m.customer?.nama} kunci={m.nomorPolis} id={m.id} />
                   <span className="row-main">
-                    <span className="row-title">{m.nama}</span>
-                    <span className="row-sub">{m.nim} · {m.jurusan}</span>
+                    <span className="row-title">{m.customer?.nama ?? 'Pelanggan tidak ditemukan'}</span>
+                    <span className="row-sub">{m.nomorPolis} · {judulJenis(m.jenis)}</span>
                   </span>
-                  <span className="row-meta"><Icon name="pin" size={15} />{m.alamat.kota}</span>
+                  <span className="row-meta">{rupiah(m.premiBulanan)}/bln</span>
                   <Icon name="chevron" size={17} className="row-chevron" />
                 </Link>
               </li>
@@ -148,9 +149,9 @@ export default function Home() {
           </ul>
         ) : (
           <div className="empty">
-            <p className="empty-title">{q ? `Tidak ada hasil untuk “${q}”` : 'Belum ada data mahasiswa'}</p>
-            <p className="caption">{q ? 'Coba kata kunci lain, misalnya nama kota.' : 'Data pertama bisa kamu tambahkan sekarang.'}</p>
-            {!q && <Link to="/mahasiswa/baru" viewTransition className="btn btn-primary">Tambah mahasiswa</Link>}
+            <p className="empty-title">{q ? `Tidak ada hasil untuk “${q}”` : 'Belum ada data polis'}</p>
+            <p className="caption">{q ? 'Coba kata kunci lain, misalnya jenis asuransi.' : 'Data pertama bisa kamu tambahkan sekarang.'}</p>
+            {!q && <Link to="/polis/baru" viewTransition className="btn btn-primary">Tambah polis</Link>}
           </div>
         ))}
       </section>

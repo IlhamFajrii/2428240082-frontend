@@ -3,7 +3,8 @@ import { Layout } from '@/components/Layout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import Home from '@/pages/Home'
 import Detail from '@/pages/Detail'
-import MahasiswaForm from '@/pages/MahasiswaForm'
+import PolisForm from '@/pages/PolisForm'
+import PelangganForm from '@/pages/PelangganForm'
 import Login from '@/pages/Login'
 import Register from '@/pages/Register'
 import NotFound from '@/pages/NotFound'
@@ -13,14 +14,15 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/mahasiswa/:id', element: <Detail /> },
+      { path: '/polis/:id', element: <Detail /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
       {
         element: <ProtectedRoute />,
         children: [
-          { path: '/mahasiswa/baru', element: <MahasiswaForm /> },
-          { path: '/mahasiswa/:id/edit', element: <MahasiswaForm key="edit" /> },
+          { path: '/polis/baru', element: <PolisForm /> },
+          { path: '/polis/:id/edit', element: <PolisForm key="edit" /> },
+          { path: '/pelanggan/baru', element: <PelangganForm /> },
         ],
       },
       { path: '*', element: <NotFound /> },

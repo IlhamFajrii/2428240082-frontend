@@ -1,4 +1,4 @@
-# Direktori Mahasiswa
+# Direktori Polis
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -8,7 +8,7 @@
 ![Oxlint](https://img.shields.io/badge/Oxlint-1-F7B93E?logo=oxc&logoColor=black)
 ![Node.js test](https://img.shields.io/badge/node:test-built--in-339933?logo=nodedotjs&logoColor=white)
 
-Frontend React untuk mengelola data mahasiswa: menampilkan daftar dan detail, menambah, mengubah, dan menghapus data, dengan login berbasis JWT. Dibuat untuk Kuis 2, Kuis 3, dan Tugas 4 mata kuliah Pemrograman Aplikasi Web II.
+Frontend React untuk mengelola polis asuransi (topik Asuransi, sama dengan API Tugas 1): menampilkan daftar dan detail polis, menambah, mengubah, dan menghapus polis, dengan login berbasis JWT. Dibuat untuk Kuis 2, Kuis 3, dan Tugas 4 mata kuliah Pemrograman Aplikasi Web II.
 
 Muhammad Ilham Fajri · NPM 2428240082
 
@@ -58,8 +58,8 @@ Variabel di `.env` (contoh di `.env.example`):
 ```
 src/
 ├── components/   Layout, Field, Avatar, Icon, ProtectedRoute
-├── lib/          api (axios), auth (JWT), validate, theme, toast
-└── pages/        Home, Detail, MahasiswaForm, Login, Register, NotFound
+├── lib/          api (axios), auth (JWT), validate, format (rupiah, tanggal), theme, toast
+└── pages/        Home, Detail, PolisForm, Login, Register, NotFound
 ```
 
 ## Pemetaan tugas
@@ -69,14 +69,14 @@ src/
 | Kuis 2: Vite, routing, `.env`, `vite.config` | `vite.config.js` (alias `@`, port dan proxy `/api` dari `.env`), `src/App.jsx` (react-router), `.env.example` |
 | Kuis 2: tampil data API | `src/pages/Home.jsx`, `src/pages/Detail.jsx` |
 | Kuis 3: form register dan validasi | `src/pages/Register.jsx`, `src/lib/validate.js` |
-| Kuis 3: form data dengan state bersarang `alamat.kota` | `src/pages/MahasiswaForm.jsx` (buka "Lihat state form") |
+| Kuis 3: form polis dengan pilihan pelanggan, dan form pelanggan | `src/pages/PolisForm.jsx` (buka "Lihat state form"), `src/pages/PelangganForm.jsx` |
 | Tugas 4: login, simpan dan kirim JWT | `src/lib/auth.jsx` (localStorage), `src/lib/api.js` (interceptor axios `Authorization: Bearer`) |
-| Tugas 4: halaman wajib login | `src/components/ProtectedRoute.jsx` (`/mahasiswa/baru`, `/mahasiswa/:id/edit`) |
+| Tugas 4: halaman wajib login | `src/components/ProtectedRoute.jsx` (`/polis/baru`, `/polis/:id/edit`) |
 | Tugas 4: CRUD, hapus khusus admin | Tombol Hapus di halaman Detail hanya muncul untuk role `admin`, dan server menolak permintaan lain dengan 403 |
 
 ## Tampilan
 
-Latar warna gading dengan teks gelap, judul memadukan Hanken Grotesk dan Source Serif 4 (font disimpan sendiri di `public/fonts`). Navigasi berbentuk pil dan kartu datar bergaris tipis. Daftar mahasiswa bisa dicari berdasarkan nama, NIM, atau kota.
+Latar warna gading dengan teks gelap, judul memadukan Hanken Grotesk dan Source Serif 4 (font disimpan sendiri di `public/fonts`). Navigasi berbentuk pil dan kartu datar bergaris tipis. Daftar polis bisa dicari berdasarkan nomor polis, nama pelanggan, atau jenis asuransi. Detail polis menampilkan data pelanggan (nama, email, nomor telepon, alamat) dari collection `pelanggan`. Premi tampil dalam format rupiah dan tanggal mulai diformat tanpa bergeser zona waktu.
 
 Animasi memakai GSAP ScrollTrigger dan View Transitions API: judul muncul dari blur, kalimat menyala kata demi kata saat digulir, avatar berpindah dari daftar ke halaman detail, form bergetar saat login gagal, dan notifikasi muncul berbentuk kapsul. Semua animasi dimatikan bila sistem meminta `prefers-reduced-motion`.
 

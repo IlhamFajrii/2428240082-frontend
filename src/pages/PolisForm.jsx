@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { api, errorMessage } from '@/lib/api'
+import { useToast } from '@/lib/toast'
+import { validatePolis } from '@/lib/validate'
+import { JENIS, rupiah, judulJenis } from '@/lib/format'
+import { Field } from '@/components/Field'
+import { Avatar } from '@/components/Avatar'
+import { Icon } from '@/components/Icon'
+
+const EMPTY = { nomorPolis: '', jenis: '', premiBulanan: '', tanggalMulai: '', customer: '' }
+
+export default function PolisForm() {
+  const { id } = useParams()
+  const editing = Boolean(id)
+  const navigate = useNavigate()
+  const toast = useToast()
+  // Pelanggan yang baru dibuat di /pelanggan/baru langsung terpilih.
+  const newCustomer = useLocation().state?.customer
+  const [form, setForm] = useState({ ...EMPTY, customer: newCustomer || '' })
+  const [pelanggan, setPelanggan] = useState([])
+  const [touched, setTouched] = useState({})
+  const [serverErrors, setServerErrors] = useState({})
+  const [status, setStatus] = useState(editing ? 'loading' : 'idle')
+  const [formError, setFormError] = useState('')
+
+  useEffect(() => {
+    api.get('/pelanggan').then(({ data }) => setPelanggan(data.data)).catch((err) => setFormError(errorMessage(err)))
+  }, [])
+
+  useEffect(() => {
+    if (!editing) return
+    api.get(`/polis/${id}`)
+      .then(({ data }) => {
+        const { nomorPolis, jenis, premiBulanan, tanggalMulai, customer } = data.data
+        setForm({ nomorPolis, jenis, premiBulanan, tanggalMulai, customer: newCustomer || customer?.id || '' })
+        setStatus('idle')
+      })
+      .catch((err) => { setFormError(errorMessage(err)); setStatus('idle') })
+  }, [id, editing, newCustomer])
+
+  const selected = pelanggan.find((p) => p.id === form.customer)
+
+  const clientErrors = validatePolis(form)
+  const errors = { ...clientErrors, ...serverErrors }
+  const errorFor = (name) => (touched[name] || touched._submit) && errors[name]
+
+  const onChange = (e) => {
+    const { name, value } = e.target
+    setServerErrors(({ [name]: _, ...rest }) => rest)
+    setForm((f) => ({ ...f, [name]: value }))
+  }
+  // Jangan tampilkan error saat fokus pindah ke tombol submit: baris error baru menggeser tombol dan kliknya meleset.
+  const onBlur = (e) => e.relatedTarget?.type !== 'submit' && setTouched((t) => ({ ...t, [e.target.name]: true }))
+  const bind = (name) => ({ name, value: form[name], onChange, onBlur, error: errorFor(name) })
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setTouched((t) => ({ ...t, _submit: true }))
+    if (Object.keys(clientErrors).length) {
+      document.querySelector(`[name="${Object.keys(clientErrors)[0]}"]`)?.focus()
+      return
+    }
+    setStatus('saving')
+    setFormError('')
+    try {
+      const body = { ...form, premiBulanan: Number(form.premiBulanan) }
+      const { data } = editing ? await api.put(`/polis/${id}`, body) : await api.post('/polis', body)
+      toast(editing ? 'Perubahan disimpan' : `Polis ${data.data.nomorPolis} ditambahkan`)
+      navigate(`/polis/${data.data.id}`, { viewTransition: true })
+    } catch (err) {
+      setServerErrors(err.response?.data?.errors || {})
+      setFormError(errorMessage(err))
+      setStatus('idle')
+    }
+  }
+
+  return (
+    <div className="page narrow">
+      <Link to={editing ? `/polis/${id}` : '/'} viewTransition className="back"><Icon name="back" size={18} />{editing ? 'Detail' : 'Polis'}</Link>
+      <h1 className="title-lg">{editing ? 'Ubah polis' : 'Polis baru'}</h1>
+      <p className="caption lead">Semua kolom wajib diisi. Kesalahan ditampilkan sebelum data dikirim ke server.</p>
+
+      <div className="preview" aria-hidden="true">
+        <Avatar nama={selected?.nama} kunci={form.nomorPolis} size={44} />
+        <span className="row-main">
+          <span className="row-title">{selected?.nama || 'Nama pelanggan'}</span>
+          <span className="row-sub">{form.nomorPolis || 'Nomor polis'} · {judulJenis(form.jenis) || 'Jenis'}</span>
+        </span>
+        <span className="row-meta">{/^\d+$/.test(form.premiBulanan) ? `${rupiah(form.premiBulanan)}/bln` : 'Premi'}</span>
+      </div>
+
+      {status === 'loading' ? <p role="status" className="caption">Memuat data…</p> : (
+        <form onSubmit={submit} noValidate className="form">
+          {formError && <p className="form-error" role="alert"><Icon name="alert" size={18} />{formError}</p>}
+          <fieldset>
+            <legend className="group-label">Data polis</legend>
+            <Field label="Nomor polis" autoComplete="off" autoCapitalize="characters" spellCheck={false} {...bind('nomorPolis')} />
+            <Field label="Jenis asuransi" as="select" {...bind('jenis')}>
+              <option value="" disabled hidden />
+              {JENIS.map((j) => <option key={j} value={j}>{judulJenis(j)}</option>)}
+            </Field>
+            <Field label="Premi bulanan (Rp)" inputMode="numeric" autoComplete="off" hint="Angka saja, tanpa titik. Contoh: 350000" {...bind('premiBulanan')} />
+            <Field label="Tanggal mulai" type="date" {...bind('tanggalMulai')} />
+          </fieldset>
+          <fieldset>
+            <legend className="group-label">Pelanggan</legend>
+            <Field label="Pelanggan" as="select" {...bind('customer')}>
+              <option value="" disabled hidden />
+              {pelanggan.map((p) => <option key={p.id} value={p.id}>{p.nama} · {p.email}</option>)}
+            </Field>
+            <Link to="/pelanggan/baru" state={{ from: editing ? `/polis/${id}/edit` : '/polis/baru' }} viewTransition className="btn btn-link">
+              Pelanggan belum ada? Tambah pelanggan <Icon name="chevron" size={16} />
+            </Link>
+          </fieldset>
+
+          <details className="state-peek">
+            <summary>Lihat state form</summary>
+            <pre>{JSON.stringify(form, null, 2)}</pre>
+          </details>
+
+          <button className="btn btn-primary btn-block" disabled={status === 'saving'}>
+            {status === 'saving' ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Tambah polis'}
+          </button>
+        </form>
+      )}
+    </div>
+  )
+}

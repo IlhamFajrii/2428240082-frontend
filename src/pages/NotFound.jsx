@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="page narrow empty tall">
       <h1 className="title-lg">Halaman tidak ditemukan.</h1>
-      <p className="caption">Alamat ini tidak ada di Direktori Mahasiswa.</p>
+      <p className="caption">Alamat ini tidak ada di Direktori Polis.</p>
       <Link to="/" viewTransition className="btn btn-primary">Ke beranda</Link>
     </div>
   )

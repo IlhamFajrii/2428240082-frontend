@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth'
 import { useToast } from '@/lib/toast'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
+import { rupiah, tanggal, judulJenis } from '@/lib/format'
 
 export default function Detail() {
   const { id } = useParams()
@@ -17,15 +18,15 @@ export default function Detail() {
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
-    api.get(`/mahasiswa/${id}`).then(({ data }) => setM(data.data)).catch((err) => setError(errorMessage(err)))
+    api.get(`/polis/${id}`).then(({ data }) => setM(data.data)).catch((err) => setError(errorMessage(err)))
   }, [id])
 
   const remove = async () => {
     setDeleting(true)
     try {
-      await api.delete(`/mahasiswa/${id}`)
+      await api.delete(`/polis/${id}`)
       dialog.current.close()
-      toast(`${m.nama} dihapus`)
+      toast(`Polis ${m.nomorPolis} dihapus`)
       navigate('/', { viewTransition: true })
     } catch (err) {
       setDeleting(false)
@@ -43,41 +44,43 @@ export default function Detail() {
   if (!m) return <div className="page narrow"><>
     <p role="status" className="visually-hidden">Memuat data…</p>
     <dl className="group skeleton" aria-busy="true" inert aria-hidden="true">
-      {['NIM', 'Email', 'Jalan', 'Kota'].map((k) => <div className="group-row" key={k}><dt>{k}</dt><dd>0000000000</dd></div>)}
+      {['Nomor polis', 'Premi', 'Nama', 'Email'].map((k) => <div className="group-row" key={k}><dt>{k}</dt><dd>0000000000</dd></div>)}
     </dl>
   </></div>
 
+  const c = m.customer ?? { nama: 'Pelanggan tidak ditemukan' }
   const rows = [
-    ['NIM', m.nim], ['Email', m.email],
-    ['Jalan', m.alamat.jalan], ['Kota', m.alamat.kota],
+    ['Nomor polis', m.nomorPolis], ['Jenis', judulJenis(m.jenis)],
+    ['Premi bulanan', rupiah(m.premiBulanan)], ['Tanggal mulai', tanggal(m.tanggalMulai)],
+    ['Nama', c.nama], ['Email', c.email], ['Nomor telepon', c.nomorTelepon], ['Alamat', c.alamat],
   ]
 
   return (
     <div className="page narrow">
-      <Link to="/" viewTransition className="back"><Icon name="back" size={18} />Mahasiswa</Link>
+      <Link to="/" viewTransition className="back"><Icon name="back" size={18} />Polis</Link>
       <header className="profile">
-        <Avatar nama={m.nama} nim={m.nim} size={112} id={m.id} />
-        <h1 className="title-lg">{m.nama}</h1>
-        <p className="caption">{m.jurusan}</p>
+        <Avatar nama={c.nama} kunci={m.nomorPolis} size={112} id={m.id} />
+        <h1 className="title-lg">{c.nama}</h1>
+        <p className="caption">{m.nomorPolis} · Asuransi {m.jenis}</p>
         {user && (
           <div className="profile-actions">
-            <Link to={`/mahasiswa/${m.id}/edit`} viewTransition className="btn btn-secondary"><Icon name="edit" size={17} />Ubah</Link>
+            <Link to={`/polis/${m.id}/edit`} viewTransition className="btn btn-secondary"><Icon name="edit" size={17} />Ubah</Link>
           </div>
         )}
       </header>
 
       <dl className="group">
-        {rows.slice(0, 2).map(([k, v]) => <div className="group-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {rows.slice(0, 4).map(([k, v]) => <div className="group-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <h2 className="group-label">Alamat</h2>
+      <h2 className="group-label">Pelanggan</h2>
       <dl className="group">
-        {rows.slice(2).map(([k, v]) => <div className="group-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {rows.slice(4).map(([k, v]) => <div className="group-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
 
       {isAdmin ? (
         <div className="group">
           <button type="button" className="group-row danger-row" onClick={() => dialog.current.showModal()}>
-            <Icon name="trash" size={18} />Hapus mahasiswa
+            <Icon name="trash" size={18} />Hapus polis
           </button>
         </div>
       ) : (
@@ -85,8 +88,8 @@ export default function Detail() {
       )}
 
       <dialog ref={dialog} className="alert" aria-labelledby="del-title" closedby="any">
-        <h1 id="del-title">Hapus {m.nama}?</h1>
-        <p>Data NIM {m.nim} akan dihapus permanen dari server.</p>
+        <h1 id="del-title">Hapus polis {m.nomorPolis}?</h1>
+        <p>Polis milik {c.nama} akan dihapus permanen dari server. Data pelanggan tetap disimpan.</p>
         <form method="dialog" className="alert-actions">
           <button className="alert-btn" value="cancel" autoFocus>Batal</button>
           <button type="button" className="alert-btn danger" onClick={remove} disabled={deleting}>{deleting ? 'Menghapus…' : 'Hapus'}</button>

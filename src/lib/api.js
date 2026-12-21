@@ -24,4 +24,4 @@ api.interceptors.response.use(
 )
 
 export const errorMessage = (err) =>
-  err.response?.data?.message || (err.request ? 'Server tidak bisa dihubungi. Pastikan API Tugas 3 sudah berjalan.' : err.message)
+  err.response?.data?.message || (err.request ? 'Server tidak bisa dihubungi. Pastikan API polis (Tugas 3) sudah berjalan.' : err.message)
