@@ -76,6 +76,11 @@ export default function Detail() {
       <dl className="group">
         {rows.slice(4).map(([k, v]) => <div className="group-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
+      {user && m.customer && (
+        <Link to={`/pelanggan/${m.customer.id}/edit`} state={{ from: `/polis/${m.id}` }} viewTransition className="btn btn-link">
+          Ubah data pelanggan <Icon name="chevron" size={16} />
+        </Link>
+      )}
 
       {isAdmin ? (
         <div className="group">

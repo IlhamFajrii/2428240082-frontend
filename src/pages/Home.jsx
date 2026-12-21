@@ -8,40 +8,62 @@ import { useAuth } from '@/lib/auth'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
 import { rupiah, judulJenis } from '@/lib/format'
+import { announce } from '@/lib/announce'
+import { useToast } from '@/lib/toast'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+const LIMIT = 20
+const fetchPage = (q, page) => api.get('/polis', { params: { q: q.trim() || undefined, page, limit: LIMIT } }).then((r) => r.data)
 const STATEMENT = 'Siapa pun dapat melihat daftar polis. Untuk menambah atau mengubah polis, silakan masuk ke akun Anda. Penghapusan polis hanya dapat dilakukan oleh admin.'
 
 export default function Home() {
   const { user } = useAuth()
   const [q, setQ] = useState('')
-  const [state, setState] = useState({ status: 'loading', data: [] })
+  const toast = useToast()
+  const [state, setState] = useState({ status: 'loading', data: [], total: 0, page: 1 })
   const [reload, setReload] = useState(0)
+  const [more, setMore] = useState(false)
+  const query = useRef(0) // naik setiap pencarian baru, supaya hasil "muat lagi" yang basi dibuang
   const root = useRef(null)
   const animatedOnce = useRef(false)
-  const [status, setStatus] = useState('')
+  const [slow, setSlow] = useState(false)
 
   // Status pemuatan diumumkan lewat elemen role="status" yang sudah ada sebelum skeleton tampil.
   useEffect(() => {
-    if (state.status !== 'loading') return setStatus('')
-    const t = setTimeout(() => setStatus('Memuat data polis…'), 100)
-    return () => clearTimeout(t)
+    if (state.status !== 'loading') return
+    const t = setTimeout(() => setSlow(true), 100)
+    return () => { clearTimeout(t); setSlow(false) }
   }, [state.status])
+  const status = state.status === 'loading' && slow ? 'Memuat data polis…' : ''
 
   useEffect(() => {
-    let cancelled = false
+    const id = ++query.current
     const t = setTimeout(async () => {
       try {
-        // shortcut: ambil halaman pertama dengan limit maksimal API (50), tambah tombol halaman bila data lebih banyak.
-        const { data } = await api.get('/polis', { params: { q: q.trim() || undefined, limit: 50 } })
-        if (!cancelled) setState({ status: 'ready', data: data.data, total: data.total ?? data.data.length })
+        const d = await fetchPage(q, 1)
+        if (id === query.current) setState({ status: 'ready', data: d.data, total: d.total, page: d.page })
       } catch (err) {
-        if (!cancelled) setState({ status: 'error', data: [], message: errorMessage(err) })
+        if (id === query.current) setState({ status: 'error', data: [], total: 0, page: 1, message: errorMessage(err) })
       }
     }, q ? 250 : 0)
-    return () => { cancelled = true; clearTimeout(t) }
+    return () => clearTimeout(t)
   }, [q, reload])
+
+  const loadMore = async () => {
+    const id = query.current
+    setMore(true)
+    try {
+      const d = await fetchPage(q, state.page + 1)
+      if (id !== query.current) return
+      setState((s) => ({ ...s, data: [...s.data, ...d.data], total: d.total, page: d.page }))
+      announce(`${d.data.length} polis lagi dimuat`, 50)
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setMore(false)
+    }
+  }
 
   // Momen utama: judul muncul dari blur, lalu kalimat pernyataan menyala kata demi kata mengikuti gulir.
   useGSAP(() => {
@@ -128,7 +150,7 @@ export default function Home() {
             <Icon name="alert" size={28} />
             <p className="empty-title">Data belum bisa dimuat</p>
             <p className="caption">{state.message}</p>
-            <button className="btn btn-secondary" onClick={() => { setState({ status: 'loading', data: [] }); setReload((n) => n + 1) }}>Coba lagi</button>
+            <button className="btn btn-secondary" onClick={() => { setState({ status: 'loading', data: [], total: 0, page: 1 }); setReload((n) => n + 1) }}>Coba lagi</button>
           </div>
         )}
 
@@ -148,13 +170,21 @@ export default function Home() {
               </li>
             ))}
           </ul>
-        ) : (
+        ) : null)}
+        {state.status === 'ready' && state.data.length < state.total && (
+          <div className="load-more">
+            <button type="button" className="btn btn-secondary" onClick={loadMore} disabled={more}>
+              {more ? 'Memuat…' : `Muat lebih banyak (${state.total - state.data.length} lagi)`}
+            </button>
+          </div>
+        )}
+        {state.status === 'ready' && !state.data.length && (
           <div className="empty">
             <p className="empty-title">{q ? `Tidak ada hasil untuk “${q}”` : 'Belum ada data polis'}</p>
             <p className="caption">{q ? 'Coba kata kunci lain, misalnya jenis asuransi.' : 'Data pertama bisa kamu tambahkan sekarang.'}</p>
             {!q && <Link to="/polis/baru" viewTransition className="btn btn-primary">Tambah polis</Link>}
           </div>
-        ))}
+        )}
       </section>
     </div>
   )

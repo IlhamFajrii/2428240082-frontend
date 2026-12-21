@@ -23,6 +23,7 @@ const router = createBrowserRouter([
           { path: '/polis/baru', element: <PolisForm /> },
           { path: '/polis/:id/edit', element: <PolisForm key="edit" /> },
           { path: '/pelanggan/baru', element: <PelangganForm /> },
+          { path: '/pelanggan/:id/edit', element: <PelangganForm key="edit" /> },
         ],
       },
       { path: '*', element: <NotFound /> },

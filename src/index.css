@@ -299,6 +299,8 @@ a.row:hover .row-chevron { transform: translateX(3px); }
 
 .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 56px 22px; color: var(--text-2); }
 .empty .btn { margin-top: 12px; }
+.load-more { display: flex; justify-content: center; margin-top: 24px; }
+.hint-btn { margin-left: 6px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .empty-title { color: var(--text); font-family: var(--serif); font-size: 24px; }
 .tall { min-height: 60vh; justify-content: center; }
 

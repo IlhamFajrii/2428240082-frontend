@@ -15,7 +15,8 @@ export function ToastProvider({ children }) {
   const timer = useRef()
 
   const dismiss = useCallback(() => { clearTimeout(timer.current); setToast(null) }, [])
-  const schedule = useCallback(() => {
+  // Function expression bernama supaya bisa memanggil dirinya sendiri.
+  const schedule = useCallback(function schedule() {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => {
       // Tunda penutupan selama fokus masih di dalam toast.

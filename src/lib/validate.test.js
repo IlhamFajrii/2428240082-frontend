@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { validateRegister, validatePolis, validatePelanggan } from './validate.js'
+import { validateRegister, validatePolis, validatePelanggan, contohNomorPolis } from './validate.js'
 
 test('register', () => {
   assert.deepEqual(validateRegister({ nama: 'Ilham', email: 'a@b.co', password: 'abc123', konfirmasi: 'abc123' }), {})
@@ -28,4 +28,12 @@ test('format tanggal tidak bergeser zona waktu', async () => {
   const { tanggal, rupiah } = await import('./format.js')
   assert.equal(tanggal('2026-01-01'), '1 Januari 2026')
   assert.match(rupiah(350000), /^Rp\s?350\.000$/)
+})
+
+test('contoh nomor polis berikutnya', () => {
+  assert.equal(contohNomorPolis('POL-2026-0007', 2026), 'POL-2026-0008')
+  assert.equal(contohNomorPolis('POL-2025-0042', 2026), 'POL-2026-0001') // ganti tahun, mulai dari 1
+  assert.equal(contohNomorPolis(undefined, 2026), 'POL-2026-0001')
+  assert.equal(contohNomorPolis('ABC-123', 2026), 'POL-2026-0001')
+  assert.deepEqual(validatePolis({ nomorPolis: contohNomorPolis('POL-2026-9999', 2026) }).nomorPolis, undefined)
 })

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '@/lib/api'
 import { useToast } from '@/lib/toast'
-import { validatePolis } from '@/lib/validate'
+import { validatePolis, contohNomorPolis } from '@/lib/validate'
 import { JENIS, rupiah, judulJenis } from '@/lib/format'
 import { Field } from '@/components/Field'
 import { Avatar } from '@/components/Avatar'
@@ -23,10 +23,20 @@ export default function PolisForm() {
   const [serverErrors, setServerErrors] = useState({})
   const [status, setStatus] = useState(editing ? 'loading' : 'idle')
   const [formError, setFormError] = useState('')
+  const [contoh, setContoh] = useState('')
 
   useEffect(() => {
     api.get('/pelanggan').then(({ data }) => setPelanggan(data.data)).catch((err) => setFormError(errorMessage(err)))
   }, [])
+
+  // Contoh nomor polis: lanjutan nomor terbesar tahun ini.
+  useEffect(() => {
+    if (editing) return
+    const awalan = `POL-${new Date().getFullYear()}-`
+    api.get('/polis', { params: { q: awalan, sort: '-nomorPolis', limit: 1 } })
+      .then(({ data }) => setContoh(contohNomorPolis(data.data[0]?.nomorPolis)))
+      .catch(() => setContoh(contohNomorPolis()))
+  }, [editing])
 
   useEffect(() => {
     if (!editing) return
@@ -45,11 +55,11 @@ export default function PolisForm() {
   const errors = { ...clientErrors, ...serverErrors }
   const errorFor = (name) => (touched[name] || touched._submit) && errors[name]
 
-  const onChange = (e) => {
-    const { name, value } = e.target
+  const setField = (name, value) => {
     setServerErrors(({ [name]: _, ...rest }) => rest)
     setForm((f) => ({ ...f, [name]: value }))
   }
+  const onChange = (e) => setField(e.target.name, e.target.value)
   // Jangan tampilkan error saat fokus pindah ke tombol submit: baris error baru menggeser tombol dan kliknya meleset.
   const onBlur = (e) => e.relatedTarget?.type !== 'submit' && setTouched((t) => ({ ...t, [e.target.name]: true }))
   const bind = (name) => ({ name, value: form[name], onChange, onBlur, error: errorFor(name) })
@@ -95,7 +105,8 @@ export default function PolisForm() {
           {formError && <p className="form-error" role="alert"><Icon name="alert" size={18} />{formError}</p>}
           <fieldset>
             <legend className="group-label">Data polis</legend>
-            <Field label="Nomor polis" autoComplete="off" autoCapitalize="characters" spellCheck={false} {...bind('nomorPolis')} />
+            <Field label="Nomor polis" autoComplete="off" autoCapitalize="characters" spellCheck={false} {...bind('nomorPolis')}
+              hint={contoh ? <>Contoh: {contoh}{form.nomorPolis !== contoh && <button type="button" className="hint-btn" onClick={() => setField('nomorPolis', contoh)}>Pakai nomor ini</button>}</> : 'Format: POL-tahun-nomor, misalnya POL-2026-0001'} />
             <Field label="Jenis asuransi" as="select" {...bind('jenis')}>
               <option value="" disabled hidden />
               {JENIS.map((j) => <option key={j} value={j}>{judulJenis(j)}</option>)}

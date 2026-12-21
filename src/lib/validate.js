@@ -40,3 +40,10 @@ export function validatePelanggan(f) {
   if (f.alamat.trim().length < 5) e.alamat = 'Alamat minimal 5 karakter.'
   return e
 }
+
+// Nomor polis berikutnya setelah nomor terakhir tahun ini, format POL-YYYY-NNNN.
+export function contohNomorPolis(terakhir, tahun = new Date().getFullYear()) {
+  const m = /^POL-(\d{4})-(\d+)$/.exec(terakhir || '')
+  const n = m && Number(m[1]) === tahun ? Number(m[2]) + 1 : 1
+  return `POL-${tahun}-${String(n).padStart(4, '0')}`
+}

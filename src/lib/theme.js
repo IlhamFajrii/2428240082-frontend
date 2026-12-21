@@ -10,7 +10,7 @@ export function nextStored(stored, systemDark) {
 }
 
 function apply(value) {
-  try { value ? localStorage.setItem(KEY, value) : localStorage.removeItem(KEY) } catch { /* tetap diterapkan walau tak bisa disimpan */ }
+  try { if (value) localStorage.setItem(KEY, value); else localStorage.removeItem(KEY) } catch { /* tetap diterapkan walau tak bisa disimpan */ }
   meta().content = value ?? 'light dark'
 }
 
