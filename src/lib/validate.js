@@ -1,5 +1,3 @@
-import { JENIS } from './format.js'
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Mengembalikan { 'path.field': pesan }; kosong berarti valid. Kunci sama dengan errors dari API.
@@ -23,7 +21,7 @@ export function validateLogin(f) {
 export function validatePolis(f) {
   const e = {}
   if (!/^[A-Z0-9-]{5,20}$/i.test(f.nomorPolis.trim())) e.nomorPolis = 'Nomor polis 5–20 karakter: huruf, angka, atau tanda hubung.'
-  if (!JENIS.includes(f.jenis)) e.jenis = 'Pilih jenis asuransi.'
+  if (!f.jenis) e.jenis = 'Pilih jenis asuransi.'
   const premi = String(f.premiBulanan).trim()
   if (!/^\d+$/.test(premi) || Number(premi) <= 0) e.premiBulanan = 'Premi berupa angka rupiah tanpa titik, lebih dari 0.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.tanggalMulai)) e.tanggalMulai = 'Pilih tanggal mulai polis.'

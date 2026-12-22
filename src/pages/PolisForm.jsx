@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '@/lib/api'
 import { useToast } from '@/lib/toast'
 import { validatePolis, contohNomorPolis } from '@/lib/validate'
-import { JENIS, rupiah, judulJenis } from '@/lib/format'
+import { rupiah, judulJenis } from '@/lib/format'
 import { Field } from '@/components/Field'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
@@ -24,9 +24,17 @@ export default function PolisForm() {
   const [status, setStatus] = useState(editing ? 'loading' : 'idle')
   const [formError, setFormError] = useState('')
   const [contoh, setContoh] = useState('')
+  const [jenisList, setJenisList] = useState([])
+  const [jenisBaru, setJenisBaru] = useState(null) // null = isian tambah jenis tertutup
+  const [jenisError, setJenisError] = useState('')
+  const [addingJenis, setAddingJenis] = useState(false)
 
   useEffect(() => {
     api.get('/pelanggan').then(({ data }) => setPelanggan(data.data)).catch((err) => setFormError(errorMessage(err)))
+  }, [])
+
+  useEffect(() => {
+    api.get('/jenis').then(({ data }) => setJenisList(data.data.map((j) => j.nama))).catch((err) => setFormError(errorMessage(err)))
   }, [])
 
   // Contoh nomor polis: lanjutan nomor terbesar tahun ini.
@@ -63,6 +71,24 @@ export default function PolisForm() {
   // Jangan tampilkan error saat fokus pindah ke tombol submit: baris error baru menggeser tombol dan kliknya meleset.
   const onBlur = (e) => e.relatedTarget?.type !== 'submit' && setTouched((t) => ({ ...t, [e.target.name]: true }))
   const bind = (name) => ({ name, value: form[name], onChange, onBlur, error: errorFor(name) })
+
+  // Ditambah di tempat, tanpa pindah halaman, supaya isian polis tidak hilang.
+  const addJenis = async () => {
+    if (addingJenis) return
+    setAddingJenis(true)
+    try {
+      const { data } = await api.post('/jenis', { nama: jenisBaru })
+      setJenisList((list) => [...list, data.data.nama])
+      setField('jenis', data.data.nama)
+      setJenisBaru(null)
+      toast(`Jenis ${judulJenis(data.data.nama)} ditambahkan`)
+      document.querySelector('[name="jenis"]').focus()
+    } catch (err) {
+      setJenisError(err.response?.data?.errors?.nama || errorMessage(err))
+    } finally {
+      setAddingJenis(false)
+    }
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -109,8 +135,21 @@ export default function PolisForm() {
               hint={contoh ? <>Contoh: {contoh}{form.nomorPolis !== contoh && <button type="button" className="hint-btn" onClick={() => setField('nomorPolis', contoh)}>Pakai nomor ini</button>}</> : 'Format: POL-tahun-nomor, misalnya POL-2026-0001'} />
             <Field label="Jenis asuransi" as="select" {...bind('jenis')}>
               <option value="" disabled hidden />
-              {JENIS.map((j) => <option key={j} value={j}>{judulJenis(j)}</option>)}
+              {jenisList.map((j) => <option key={j} value={j}>{judulJenis(j)}</option>)}
             </Field>
+            {jenisBaru === null ? (
+              <button type="button" className="btn btn-link" onMouseDown={(e) => e.preventDefault()} onClick={() => setJenisBaru('')}>
+                Jenis belum ada? Tambah jenis <Icon name="chevron" size={16} />
+              </button>
+            ) : (
+              <>
+                <Field label="Nama jenis baru" autoFocus autoComplete="off" maxLength={30} value={jenisBaru} error={jenisError}
+                  onChange={(e) => { setJenisBaru(e.target.value); setJenisError('') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addJenis() } }} />
+                <button type="button" className="btn btn-secondary" onClick={addJenis} disabled={addingJenis}>{addingJenis ? 'Menyimpan…' : 'Simpan jenis'}</button>
+                <button type="button" className="btn btn-link" onClick={() => { setJenisBaru(null); setJenisError('') }}>Batal</button>
+              </>
+            )}
             <Field label="Premi bulanan (Rp)" inputMode="numeric" autoComplete="off" hint="Angka saja, tanpa titik. Contoh: 350000" {...bind('premiBulanan')} />
             <Field label="Tanggal mulai" type="date" {...bind('tanggalMulai')} />
           </fieldset>

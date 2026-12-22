@@ -1,5 +1,3 @@
-export const JENIS = ['kesehatan', 'jiwa', 'kendaraan', 'properti', 'perjalanan']
-
 const idr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 const tgl = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' })
 

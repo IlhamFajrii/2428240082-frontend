@@ -77,7 +77,7 @@ src/
 
 ## Tampilan
 
-Latar warna gading dengan teks gelap, judul memadukan Hanken Grotesk dan Source Serif 4 (font disimpan sendiri di `public/fonts`). Navigasi berbentuk pil dan kartu datar bergaris tipis. Daftar polis bisa dicari berdasarkan nomor polis, nama pelanggan, atau jenis asuransi. Detail polis menampilkan data pelanggan (nama, email, nomor telepon, alamat) dari collection `pelanggan`. Premi tampil dalam format rupiah dan tanggal mulai diformat tanpa bergeser zona waktu.
+Latar warna gading dengan teks gelap, judul memadukan Hanken Grotesk dan Source Serif 4 (font disimpan sendiri di `public/fonts`). Navigasi berbentuk pil dan kartu datar bergaris tipis. Daftar polis bisa dicari berdasarkan nomor polis, nama pelanggan, atau jenis asuransi. Jenis asuransi diambil dari collection `jenisAsuransi`, dan jenis baru bisa ditambahkan langsung dari form polis. Detail polis menampilkan data pelanggan (nama, email, nomor telepon, alamat) dari collection `pelanggan`. Premi tampil dalam format rupiah dan tanggal mulai diformat tanpa bergeser zona waktu.
 
 Animasi memakai GSAP ScrollTrigger dan View Transitions API: judul muncul dari blur, kalimat menyala kata demi kata saat digulir, avatar berpindah dari daftar ke halaman detail, form bergetar saat login gagal, dan notifikasi muncul berbentuk kapsul. Semua animasi dimatikan bila sistem meminta `prefers-reduced-motion`.
 
