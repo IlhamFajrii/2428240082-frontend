@@ -15,7 +15,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const LIMIT = 20
 const fetchPage = (q, page) => api.get('/polis', { params: { q: q.trim() || undefined, page, limit: LIMIT } }).then((r) => r.data)
-const STATEMENT = 'Siapa pun dapat melihat daftar polis. Untuk menambah atau mengubah polis, silakan masuk ke akun Anda. Penghapusan polis hanya dapat dilakukan oleh admin.'
+const STATEMENT = 'Setiap polis mencantumkan nama pemegang, jenis asuransi, premi bulanan, dan tanggal mulai perlindungan. Kalau ada data yang perlu diubah, masuk ke akun Anda untuk memperbaruinya.'
 
 export default function Home() {
   const { user } = useAuth()
@@ -97,33 +97,33 @@ export default function Home() {
       <section className="hero">
         <div className="hero-copy">
           <h1 className="display">
-            <span className="hero-line display-sans">Semua polis asuransi dalam satu tempat.</span>{' '}
-            <span className="hero-line display-serif">Pelanggan, premi, dan tanggal mulai tercatat rapi, dan hanya dapat dikelola oleh pengguna yang sudah masuk.</span>
+            <span className="hero-line display-sans">Perlindungan untuk Anda dan keluarga.</span>{' '}
+            <span className="hero-line display-serif">Premi dihitung per bulan, dan rincian polis bisa Anda lihat kapan saja.</span>
           </h1>
-          <p className="hero-sub">Cari berdasarkan nomor polis, nama pelanggan, atau jenis asuransi.</p>
+          <p className="hero-sub">Sudah punya polis? Cari dengan nomor polis, nama pemegang, atau jenis asuransinya.</p>
           <div className="hero-actions">
-            <a href="#daftar" className="btn btn-primary">Lihat daftar</a>
-            <Link to="/polis/baru" viewTransition className="btn btn-link">Tambah polis <Icon name="chevron" size={16} /></Link>
+            <a href="#daftar" className="btn btn-primary">Cari polis</a>
+            <Link to="/polis/baru" viewTransition className="btn btn-link">Buat polis baru <Icon name="chevron" size={16} /></Link>
           </div>
         </div>
       </section>
 
-      <section className="statement" aria-label="Tentang data">
+      <section className="statement" aria-label="Tentang polis">
         <p>{STATEMENT.split(' ').map((w, i) => <span className="word" key={i}>{w} </span>)}</p>
       </section>
 
       <section id="daftar" className="section">
         <div className="list-head">
           <div>
-            <h2 className="title">Polis</h2>
+            <h2 className="title">Daftar polis</h2>
             <p className="caption">
-              {state.status === 'ready' ? (state.total > state.data.length ? `${state.data.length} dari ${state.total} data` : `${state.total} data`) : 'Memuat data…'}
-              {!user && ' · Masuk untuk menambah data'}
+              {state.status === 'ready' ? (state.total > state.data.length ? `${state.data.length} dari ${state.total} polis` : `${state.total} polis`) : 'Memuat polis…'}
+              {!user && ' · Masuk untuk membuat polis'}
             </p>
           </div>
           <label className="search">
             <Icon name="search" size={17} />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label="Cari polis" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomor polis atau nama" aria-label="Cari polis" />
           </label>
         </div>
 
@@ -148,7 +148,7 @@ export default function Home() {
         {state.status === 'error' && (
           <div className="empty">
             <Icon name="alert" size={28} />
-            <p className="empty-title">Data belum bisa dimuat</p>
+            <p className="empty-title">Daftar polis belum bisa dimuat</p>
             <p className="caption">{state.message}</p>
             <button className="btn btn-secondary" onClick={() => { setState({ status: 'loading', data: [], total: 0, page: 1 }); setReload((n) => n + 1) }}>Coba lagi</button>
           </div>
@@ -161,7 +161,7 @@ export default function Home() {
                 <Link to={`/polis/${m.id}`} viewTransition className="row">
                   <Avatar nama={m.customer?.nama} kunci={m.nomorPolis} id={m.id} />
                   <span className="row-main">
-                    <span className="row-title">{m.customer?.nama ?? 'Pelanggan tidak ditemukan'}</span>
+                    <span className="row-title">{m.customer?.nama ?? 'Pemegang polis tidak ditemukan'}</span>
                     <span className="row-sub">{m.nomorPolis} · {judulJenis(m.jenis)}</span>
                   </span>
                   <span className="row-meta">{rupiah(m.premiBulanan)}/bln</span>
@@ -180,9 +180,9 @@ export default function Home() {
         )}
         {state.status === 'ready' && !state.data.length && (
           <div className="empty">
-            <p className="empty-title">{q ? `Tidak ada hasil untuk “${q}”` : 'Belum ada data polis'}</p>
-            <p className="caption">{q ? 'Coba kata kunci lain, misalnya jenis asuransi.' : 'Data pertama bisa kamu tambahkan sekarang.'}</p>
-            {!q && <Link to="/polis/baru" viewTransition className="btn btn-primary">Tambah polis</Link>}
+            <p className="empty-title">{q ? `Polis “${q}” tidak ditemukan` : 'Belum ada polis'}</p>
+            <p className="caption">{q ? 'Periksa lagi nomor polisnya, atau cari dengan nama pemegang.' : 'Buat polis pertama untuk memulai perlindungan.'}</p>
+            {!q && <Link to="/polis/baru" viewTransition className="btn btn-primary">Buat polis baru</Link>}
           </div>
         )}
       </section>
